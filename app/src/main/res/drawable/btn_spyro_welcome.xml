@@ -1,0 +1,8 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Imagen de fondo -->
+    <item>
+        <bitmap
+            android:src="@drawable/gems_btn" />
+    </item>
+</layer-list>

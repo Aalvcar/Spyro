@@ -1,0 +1,21 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Fondo degradado mágico -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:startColor="#C84A148C"
+                android:endColor="#C8FF6F00"
+                android:angle="45"/>
+        </shape>
+    </item>
+
+    <!-- Brillos -->
+    <item>
+        <bitmap
+            android:src="@drawable/dragon_eggs"
+            android:gravity="center"
+            android:alpha="0.15"/>
+    </item>
+
+</layer-list>
