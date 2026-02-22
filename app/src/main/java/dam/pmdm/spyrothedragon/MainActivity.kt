@@ -125,7 +125,8 @@ class MainActivity : AppCompatActivity() {
                 showGuideSummary()
             }
 
-            else -> completeGuide()        }
+            else -> completeGuide()
+        }
     }
 
     private fun showGuideSummary() {
@@ -138,32 +139,35 @@ class MainActivity : AppCompatActivity() {
 
         txt.text = getString(R.string.guide_summary)
 
-        // Crear botón personlaizado
+        // 🔹 ocultar Next y Saltar SOLO en resumen
+        binding.guide.btnNextGuide.visibility = View.GONE
+        binding.guide.btnSkipGuide.visibility = View.GONE
+
+        // Crear botón Comenzar
         val button = Button(this).apply {
             text = context.getString(R.string.comenzar)
             textSize = 16f
             setTextColor(resources.getColor(android.R.color.white, theme))
-            setBackgroundResource(R.drawable.bg_guide_button) // Usamos drawable para bordes y color
+            setBackgroundResource(R.drawable.bg_guide_button)
             setPadding(40, 20, 40, 20)
+
             setOnClickListener {
-                hideGuide()
+                completeGuide()   // 👈 guarda prefs aquí
             }
         }
 
-
-
-        // Añadir al overlay
         val overlayGroup = overlay as ViewGroup
-        overlayGroup.removeView(button)
+        overlayGroup.addView(button)
+
         val params = FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT,
             FrameLayout.LayoutParams.WRAP_CONTENT
         )
         params.gravity = Gravity.CENTER or Gravity.BOTTOM
         params.bottomMargin = 120
-        overlayGroup.addView(button, params)
+        button.layoutParams = params
 
-        // Animación del texto
+        // Animación
         txt.alpha = 0f
         txt.scaleX = 1.8f
         txt.scaleY = 1.8f
@@ -189,6 +193,7 @@ class MainActivity : AppCompatActivity() {
         hideGuide()
         setGuideCompleted()
     }
+
     private fun showGuideActionBarInfo(text: String) {
         val overlay = binding.guide.root
         val txt = binding.guide.txtGuide

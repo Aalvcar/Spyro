@@ -5,10 +5,10 @@
     android:innerRadiusRatio="3">
 
     <!-- Color de relleno interno del anillo -->
-    <solid android:color="@color/yellow" />
+    <solid android:color="@color/purple" />
 
     <!-- Color y grosor de la línea del anillo -->
     <stroke
-        android:width="10dp"
-        android:color="@color/pink" />
+        android:width="3dp"
+        android:color="@color/yellow" />
 </shape>

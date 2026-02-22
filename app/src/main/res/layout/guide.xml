@@ -41,28 +41,23 @@
         android:gravity="center_vertical"
         android:clickable="true"
         android:focusable="true"
-        android:background="@color/yellow"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp"
-        android:clipToPadding="false">
+        android:background="@drawable/bg_guide_button">
 
         <TextView
             android:id="@+id/txtNext"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Next"
-            android:textColor="@color/purple"
+            android:textColor="@android:color/white"
             android:textSize="16sp"
-            android:paddingEnd="8dp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:paddingEnd="8dp"/>
 
         <ImageView
             android:id="@+id/imgArrow"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:src="@drawable/arrow" />
+            android:src="@drawable/arrow"/>
     </LinearLayout>
 
     <!-- Botón "Saltar" arriba a la izquierda -->
@@ -74,12 +69,8 @@
         android:layout_gravity="top|start"
         android:layout_marginTop="16dp"
         android:layout_marginStart="16dp"
-        android:background="#c55e97"
+        android:background="@color/purple"
         android:textColor="@android:color/white"
         android:textSize="16sp"
-        android:textStyle="bold"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp"/>
+        android:textStyle="bold"/>
 </FrameLayout>
