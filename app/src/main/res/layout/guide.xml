@@ -13,10 +13,9 @@
         android:id="@+id/imgHighlight"
         android:layout_width="150dp"
         android:layout_height="150dp"
-        android:layout_gravity="bottom|start"
-        android:layout_marginStart="-8dp"
-        android:layout_marginBottom="-37dp"
-        android:src="@drawable/style_guide_pulse" />
+        android:src="@drawable/style_guide_pulse"
+        android:scaleType="center"
+        android:layout_gravity="top|start"/>
 
     <!-- Bocadillo con texto -->
     <TextView
