@@ -1,9 +1,13 @@
 package dam.pmdm.spyrothedragon
 
 import android.os.Bundle
+import android.view.Gravity
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.FrameLayout
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
@@ -17,7 +21,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private var navController: NavController? = null
 
-    private var guideStep = 0 // 0=Personajes,1=Mundos,2=Coleccionables
+    private var guideStep = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -87,10 +91,105 @@ class MainActivity : AppCompatActivity() {
                 showGuide(R.id.nav_collectibles,
                     "Descubre los coleccionables y recompensas ocultas en Spyro.")
             }
+            3 -> {
+                showGuideActionBarInfo(
+                    "Pulsa aquí para obtener información sobre la aplicación y sus créditos."
+                )
+            }
+            4 -> {
+                // Paso final: resumen
+                showGuideSummary()
+            }
             else -> hideGuide()
         }
     }
 
+    private fun showGuideSummary() {
+        val overlay = binding.guide.root
+        val txt = binding.guide.txtGuide
+        val highlight = binding.guide.imgHighlight
+
+        overlay.visibility = View.VISIBLE
+        highlight.visibility = View.GONE
+
+        txt.text = getString(R.string.guide_summary)
+
+        // Crear botón personlaizado
+        val button = Button(this).apply {
+            text = context.getString(R.string.comenzar)
+            textSize = 16f
+            setTextColor(resources.getColor(android.R.color.white, theme))
+            setBackgroundResource(R.drawable.bg_guide_button) // Usamos drawable para bordes y color
+            setPadding(40, 20, 40, 20)
+            setOnClickListener {
+                hideGuide()
+            }
+        }
+
+        // Añadir al overlay
+        val overlayGroup = overlay as ViewGroup
+        overlayGroup.removeView(button)
+        val params = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT
+        )
+        params.gravity = Gravity.CENTER or Gravity.BOTTOM
+        params.bottomMargin = 120
+        overlayGroup.addView(button, params)
+
+        // Animación del texto
+        txt.alpha = 0f
+        txt.scaleX = 1.8f
+        txt.scaleY = 1.8f
+        txt.animate()
+            .alpha(1f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(1000)
+            .start()
+    }
+    private fun showGuideActionBarInfo(text: String) {
+        val overlay = binding.guide.root
+        val txt = binding.guide.txtGuide
+
+        overlay.visibility = View.VISIBLE
+        txt.text = text
+
+        // Buscar el icono en la toolbar
+        val toolbar = window.decorView.findViewById<View>(androidx.appcompat.R.id.action_bar)
+        val infoView = toolbar?.findViewById<View>(R.id.action_info)
+
+        infoView?.post {
+            positionHighlightOverView(infoView)
+        }
+
+        // Animación igual que las demás
+        txt.alpha = 0f
+        txt.scaleX = 1.8f
+        txt.scaleY = 1.8f
+
+        txt.animate()
+            .alpha(0.8f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(1000)
+            .start()
+    }
+    private fun positionHighlightOverView(target: View) {
+        val highlight = binding.guide.imgHighlight
+        val overlay = binding.guide.root
+
+        val targetLocation = IntArray(2)
+        target.getLocationOnScreen(targetLocation)
+
+        val overlayLocation = IntArray(2)
+        overlay.getLocationOnScreen(overlayLocation)
+
+        highlight.x =
+            targetLocation[0] - overlayLocation[0] + target.width / 2f - highlight.width / 2f
+        highlight.y =
+            targetLocation[1] - overlayLocation[1] + target.height / 2f - highlight.height / 2f
+    }
     private fun showGuide(buttonId: Int, text: String) {
         val overlay = binding.guide.root
         val txt = binding.guide.txtGuide

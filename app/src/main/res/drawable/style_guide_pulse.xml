@@ -1,9 +1,14 @@
-<?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="ring"
     android:useLevel="false"
-    android:thickness="30dp"
-    android:innerRadiusRatio="4">
+    android:thickness="20dp"
+    android:innerRadiusRatio="3">
 
-    <solid android:color="@color/purple"/>
+    <!-- Color de relleno interno del anillo -->
+    <solid android:color="@color/yellow" />
+
+    <!-- Color y grosor de la línea del anillo -->
+    <stroke
+        android:width="10dp"
+        android:color="@color/pink" />
 </shape>
