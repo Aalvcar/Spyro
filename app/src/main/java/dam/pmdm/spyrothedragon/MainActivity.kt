@@ -32,6 +32,16 @@ class MainActivity : AppCompatActivity() {
         val navHostFragment: Fragment? =
             supportFragmentManager.findFragmentById(R.id.navHostFragment)
 
+        // Botón siguiente
+        binding.guide.btnNextGuide.setOnClickListener {
+            guideStep++
+            showGuideStep()
+        }
+
+        // Botón omitir
+        binding.guide.btnSkipGuide.setOnClickListener {
+            completeGuide()
+        }
         navHostFragment?.let {
             navController = NavHostFragment.findNavController(it)
             NavigationUI.setupWithNavController(binding.navView, navController!!)
@@ -49,18 +59,22 @@ class MainActivity : AppCompatActivity() {
                 R.id.navigation_collectibles -> {
                     supportActionBar?.setDisplayHomeAsUpEnabled(false)
                 }
+
                 else -> supportActionBar?.setDisplayHomeAsUpEnabled(true)
             }
         }
 
         // iniciar guía
-        showGuideStep()
-
-        // avanzar guía al tocar overlay
-        binding.guide.root.setOnClickListener {
-            guideStep++
+        if (!hasCompletedGuide()) {
+            guideStep = 0
             showGuideStep()
+        } else {
+            hideGuide()
         }
+        binding.guide.root.setOnClickListener {
+            // no hace nada solo bloquea interacción
+        }
+
     }
 
     // 👇 navegación original intacta
@@ -78,30 +92,40 @@ class MainActivity : AppCompatActivity() {
         when (guideStep) {
             0 -> {
                 navController?.navigate(R.id.navigation_characters)
-                showGuide(R.id.nav_characters,
-                    "Aquí podrás explorar a todos los personajes del mundo de Spyro.")
+                showGuide(
+                    R.id.nav_characters,
+                    "Aquí podrás explorar a todos los personajes del mundo de Spyro."
+                )
             }
+
             1 -> {
                 navController?.navigate(R.id.navigation_worlds)
-                showGuide(R.id.nav_worlds,
-                    "Explora los diferentes mundos y descubre los secretos de Spyro.")
+                showGuide(
+                    R.id.nav_worlds,
+                    "Explora los diferentes mundos y descubre los secretos de Spyro."
+                )
             }
+
             2 -> {
                 navController?.navigate(R.id.navigation_collectibles)
-                showGuide(R.id.nav_collectibles,
-                    "Descubre los coleccionables y recompensas ocultas en Spyro.")
+                showGuide(
+                    R.id.nav_collectibles,
+                    "Descubre los coleccionables y recompensas ocultas en Spyro."
+                )
             }
+
             3 -> {
                 showGuideActionBarInfo(
                     "Pulsa aquí para obtener información sobre la aplicación y sus créditos."
                 )
             }
+
             4 -> {
                 // Paso final: resumen
                 showGuideSummary()
             }
-            else -> hideGuide()
-        }
+
+            else -> completeGuide()        }
     }
 
     private fun showGuideSummary() {
@@ -126,6 +150,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+
+
         // Añadir al overlay
         val overlayGroup = overlay as ViewGroup
         overlayGroup.removeView(button)
@@ -147,6 +173,21 @@ class MainActivity : AppCompatActivity() {
             .scaleY(1f)
             .setDuration(1000)
             .start()
+    }
+
+    private fun hasCompletedGuide(): Boolean {
+        val prefs = getSharedPreferences("prefs", MODE_PRIVATE)
+        return prefs.getBoolean("guide_completed", false)
+    }
+
+    private fun setGuideCompleted() {
+        val prefs = getSharedPreferences("prefs", MODE_PRIVATE)
+        prefs.edit().putBoolean("guide_completed", true).apply()
+    }
+
+    private fun completeGuide() {
+        hideGuide()
+        setGuideCompleted()
     }
     private fun showGuideActionBarInfo(text: String) {
         val overlay = binding.guide.root
@@ -175,6 +216,7 @@ class MainActivity : AppCompatActivity() {
             .setDuration(1000)
             .start()
     }
+
     private fun positionHighlightOverView(target: View) {
         val highlight = binding.guide.imgHighlight
         val overlay = binding.guide.root
@@ -190,6 +232,7 @@ class MainActivity : AppCompatActivity() {
         highlight.y =
             targetLocation[1] - overlayLocation[1] + target.height / 2f - highlight.height / 2f
     }
+
     private fun showGuide(buttonId: Int, text: String) {
         val overlay = binding.guide.root
         val txt = binding.guide.txtGuide
