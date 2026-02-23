@@ -15,9 +15,14 @@ import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.NavigationUI
 import dam.pmdm.spyrothedragon.databinding.ActivityMainBinding
+import android.media.MediaPlayer
+import androidx.core.content.edit
 
 class MainActivity : AppCompatActivity() {
 
+
+    private var soundNext: MediaPlayer? = null
+    private var soundComplete: MediaPlayer? = null
     private lateinit var binding: ActivityMainBinding
     private var navController: NavController? = null
 
@@ -32,14 +37,20 @@ class MainActivity : AppCompatActivity() {
         val navHostFragment: Fragment? =
             supportFragmentManager.findFragmentById(R.id.navHostFragment)
 
+
+        soundNext = MediaPlayer.create(this, R.raw.gem_chests)
+        soundComplete = MediaPlayer.create(this, R.raw.fireball_attack)
+
         // Botón siguiente
         binding.guide.btnNextGuide.setOnClickListener {
+            soundNext?.start()
             guideStep++
             showGuideStep()
         }
 
         // Botón omitir
         binding.guide.btnSkipGuide.setOnClickListener {
+            soundComplete?.start()
             completeGuide()
         }
         navHostFragment?.let {
@@ -77,7 +88,7 @@ class MainActivity : AppCompatActivity() {
 
     }
 
-    // 👇 navegación original intacta
+    // navegación original intacta
     private fun selectedBottomMenu(menuItem: MenuItem): Boolean {
         when (menuItem.itemId) {
             R.id.nav_characters -> navController?.navigate(R.id.navigation_characters)
@@ -87,7 +98,7 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
-    // 👇 pasos guía
+    // pasos guía
     private fun showGuideStep() {
         when (guideStep) {
             0 -> {
@@ -121,6 +132,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             4 -> {
+                soundComplete?.start()
                 // Paso final: resumen
                 showGuideSummary()
             }
@@ -139,7 +151,7 @@ class MainActivity : AppCompatActivity() {
 
         txt.text = getString(R.string.guide_summary)
 
-        // 🔹 ocultar Next y Saltar SOLO en resumen
+        //  ocultar Next y Saltar SOLO en resumen
         binding.guide.btnNextGuide.visibility = View.GONE
         binding.guide.btnSkipGuide.visibility = View.GONE
 
@@ -152,7 +164,7 @@ class MainActivity : AppCompatActivity() {
             setPadding(40, 20, 40, 20)
 
             setOnClickListener {
-                completeGuide()   // 👈 guarda prefs aquí
+                completeGuide()
             }
         }
 
@@ -186,7 +198,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun setGuideCompleted() {
         val prefs = getSharedPreferences("prefs", MODE_PRIVATE)
-        prefs.edit().putBoolean("guide_completed", true).apply()
+        prefs.edit { putBoolean("guide_completed", true) }
     }
 
     private fun completeGuide() {
@@ -200,7 +212,6 @@ class MainActivity : AppCompatActivity() {
 
         overlay.visibility = View.VISIBLE
         txt.text = text
-
         // Buscar el icono en la toolbar
         val toolbar = window.decorView.findViewById<View>(androidx.appcompat.R.id.action_bar)
         val infoView = toolbar?.findViewById<View>(R.id.action_info)
@@ -244,7 +255,6 @@ class MainActivity : AppCompatActivity() {
 
         overlay.visibility = View.VISIBLE
         txt.text = text
-
         // Posicionar highlight
         overlay.post { positionHighlightOverButton(buttonId) }
 

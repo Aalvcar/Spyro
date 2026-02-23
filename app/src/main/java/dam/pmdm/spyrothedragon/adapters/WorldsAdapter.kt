@@ -1,5 +1,6 @@
 package dam.pmdm.spyrothedragon.adapters
 
+import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -7,6 +8,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import dam.pmdm.spyrothedragon.R
+import dam.pmdm.spyrothedragon.SpyroVideoActivity
 import dam.pmdm.spyrothedragon.models.World
 
 class WorldsAdapter(
@@ -25,6 +27,10 @@ class WorldsAdapter(
         "sunset_beach" to R.drawable.sunset_beach
     )
 
+    private var lastWorldId: Int = -1
+    private var tapCount = 0
+    private var lastTapTime: Long = 0
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): WorldsViewHolder {
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.cardview, parent, false)
@@ -37,9 +43,38 @@ class WorldsAdapter(
 
         val drawableRes = worldImages[world.image] ?: R.drawable.placeholder
         holder.imageImageView.setImageResource(drawableRes)
+
+        // CLICK DEL MUNDO
+        holder.itemView.setOnClickListener {
+            onWorldClicked(holder.itemView, position)
+        }
     }
 
     override fun getItemCount(): Int = list.size
+
+    private fun onWorldClicked(view: View, worldId: Int) {
+        val now = System.currentTimeMillis()
+
+        if (worldId == lastWorldId && now - lastTapTime < 1000) {
+            tapCount++
+        } else {
+            tapCount = 1
+        }
+
+        lastWorldId = worldId
+        lastTapTime = now
+
+        if (tapCount == 3) {
+            tapCount = 0
+            openSpyroEasterEgg(view)
+        }
+    }
+
+    private fun openSpyroEasterEgg(view: View) {
+        val context = view.context
+        val intent = Intent(context, SpyroVideoActivity::class.java)
+        context.startActivity(intent)
+    }
 
     class WorldsViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val nameTextView: TextView = itemView.findViewById(R.id.name)
