@@ -38,7 +38,8 @@ class MainActivity : AppCompatActivity() {
         val navHostFragment: Fragment? =
             supportFragmentManager.findFragmentById(R.id.navHostFragment)
 
-
+        setSupportActionBar(binding.toolbar)
+        supportActionBar?.setDisplayHomeAsUpEnabled(false)
         soundNext = MediaPlayer.create(this, R.raw.gem_chests)
         soundComplete = MediaPlayer.create(this, R.raw.fireball_attack)
 
@@ -210,22 +211,35 @@ class MainActivity : AppCompatActivity() {
     private fun showGuideActionBarInfo(text: String) {
         val overlay = binding.guide.root
         val txt = binding.guide.txtGuide
+        val highlight = binding.guide.imgHighlight
 
         overlay.visibility = View.VISIBLE
         txt.text = text
-        // Buscar el icono en la toolbar, al ser genérica, no se coloca encima
-        val toolbar = window.decorView.findViewById<View>(androidx.appcompat.R.id.action_bar)
-        val infoView = toolbar?.findViewById<View>(R.id.action_info)
 
-        infoView?.post {
-            positionHighlightOverView(infoView)
+        // Obtener el view del MenuItem info directamente desde la toolbar
+        val toolbar = binding.toolbar
+        toolbar.post {
+            val infoView = toolbar.findViewById<View>(R.id.action_info)
+            infoView?.let { target ->
+                val targetLocation = IntArray(2)
+                target.getLocationOnScreen(targetLocation)
+
+                val overlayLocation = IntArray(2)
+                overlay.getLocationOnScreen(overlayLocation)
+
+                highlight.x = targetLocation[0] - overlayLocation[0] + target.width / 2f - highlight.width / 2f
+                highlight.y = targetLocation[1] - overlayLocation[1] + target.height / 2f - highlight.height / 2f
+
+                // Hacer visible el anillo y animarlo
+                highlight.visibility = View.VISIBLE
+                startPulse(highlight)
+            }
         }
 
-        // Animación igual
+        // Animación del texto
         txt.alpha = 0f
         txt.scaleX = 1.8f
         txt.scaleY = 1.8f
-
         txt.animate()
             .alpha(0.8f)
             .scaleX(1f)
@@ -263,7 +277,7 @@ class MainActivity : AppCompatActivity() {
         view.animate()
             .scaleX(0.6f)
             .scaleY(0.6f)
-            .setDuration(2000).alpha(1f)
+            .setDuration(1000).alpha(1f)
             .withEndAction { startPulse(view) }
             .start()
     }
