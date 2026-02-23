@@ -88,7 +88,7 @@ class MainActivity : AppCompatActivity() {
 
     }
 
-    // navegación original intacta
+    // navegación
     private fun selectedBottomMenu(menuItem: MenuItem): Boolean {
         when (menuItem.itemId) {
             R.id.nav_characters -> navController?.navigate(R.id.navigation_characters)
@@ -98,7 +98,7 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
-    // pasos guía
+    // pasos de la guía
     private fun showGuideStep() {
         when (guideStep) {
             0 -> {
@@ -151,7 +151,7 @@ class MainActivity : AppCompatActivity() {
 
         txt.text = getString(R.string.guide_summary)
 
-        //  ocultar Next y Saltar SOLO en resumen
+        //  ocultar Next y Saltar
         binding.guide.btnNextGuide.visibility = View.GONE
         binding.guide.btnSkipGuide.visibility = View.GONE
 
@@ -212,7 +212,7 @@ class MainActivity : AppCompatActivity() {
 
         overlay.visibility = View.VISIBLE
         txt.text = text
-        // Buscar el icono en la toolbar
+        // Buscar el icono en la toolbar, al ser genérica, no se coloca encima
         val toolbar = window.decorView.findViewById<View>(androidx.appcompat.R.id.action_bar)
         val infoView = toolbar?.findViewById<View>(R.id.action_info)
 
@@ -220,7 +220,7 @@ class MainActivity : AppCompatActivity() {
             positionHighlightOverView(infoView)
         }
 
-        // Animación igual que las demás
+        // Animación igual
         txt.alpha = 0f
         txt.scaleX = 1.8f
         txt.scaleY = 1.8f

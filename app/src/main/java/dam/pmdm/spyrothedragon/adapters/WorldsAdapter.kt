@@ -44,7 +44,7 @@ class WorldsAdapter(
         val drawableRes = worldImages[world.image] ?: R.drawable.placeholder
         holder.imageImageView.setImageResource(drawableRes)
 
-        // CLICK DEL MUNDO
+        // CLICK en el mundo, llamo a funcion y hago el count, si no es el mismo o ha pasado 1sec lo reseteo
         holder.itemView.setOnClickListener {
             onWorldClicked(holder.itemView, position)
         }

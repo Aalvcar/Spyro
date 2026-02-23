@@ -1,6 +1,5 @@
 package dam.pmdm.spyrothedragon
 
-import android.net.Uri
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import dam.pmdm.spyrothedragon.databinding.ActivitySpyroVideoBinding
