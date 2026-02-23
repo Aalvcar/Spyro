@@ -7,14 +7,13 @@
     android:focusable="true"
     android:visibility="gone">
 
-    <!-- Highlight (anillo/flecha) -->
+    <!-- Anillo-->
     <ImageView
         android:id="@+id/imgHighlight"
         android:layout_width="150dp"
         android:layout_height="150dp"
         android:src="@drawable/style_guide_pulse"
-        android:scaleType="center"
-        android:layout_gravity="top|start" />
+        android:layout_gravity="top|start"/>
 
     <!-- Texto de la guía -->
     <TextView

@@ -33,6 +33,7 @@ class MainActivity : AppCompatActivity() {
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        startPulse(binding.guide.imgHighlight)
 
         val navHostFragment: Fragment? =
             supportFragmentManager.findFragmentById(R.id.navHostFragment)
@@ -247,6 +248,24 @@ class MainActivity : AppCompatActivity() {
             targetLocation[0] - overlayLocation[0] + target.width / 2f - highlight.width / 2f
         highlight.y =
             targetLocation[1] - overlayLocation[1] + target.height / 2f - highlight.height / 2f
+    }
+
+    private fun startPulse(view: View) {
+        view.animate()
+            .scaleX(1.0f)
+            .scaleY(1.0f)
+            .setDuration(0).alpha(0.5f)
+            .withEndAction { shrink(view) }
+            .start()
+    }
+
+    private fun shrink(view: View) {
+        view.animate()
+            .scaleX(0.6f)
+            .scaleY(0.6f)
+            .setDuration(2000).alpha(1f)
+            .withEndAction { startPulse(view) }
+            .start()
     }
 
     private fun showGuide(buttonId: Int, text: String) {
