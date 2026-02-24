@@ -29,14 +29,13 @@
                 android:src="@drawable/spyro" />
 
             <!-- Animación de Ripto -->
-            <ImageView
+            <dam.pmdm.spyrothedragon.RiptoDiamondView
                 android:id="@+id/ivRiptoGlow"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="80dp"
+                android:layout_height="80dp"
                 android:visibility="gone"
-                android:src="@drawable/ripto_diamond_glow"
-                android:translationX="-18dp"
-                android:translationY="10dp"/>
+                android:translationX="-5dp"
+                android:translationY="20dp"/>
         </FrameLayout>
 
         <!-- Nombre del personaje -->

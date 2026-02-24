@@ -10,6 +10,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import dam.pmdm.spyrothedragon.R
+import dam.pmdm.spyrothedragon.RiptoDiamondView
 import dam.pmdm.spyrothedragon.models.Character
 
 class CharactersAdapter(
@@ -65,20 +66,17 @@ class CharactersAdapter(
 
     // Animación usando ImageView de XML
     private fun showRiptoEasterEgg(holder: CharactersViewHolder) {
-        val glowView: ImageView = holder.itemView.findViewById(R.id.ivRiptoGlow)
+        val glowView = holder.itemView.findViewById<RiptoDiamondView>(R.id.ivRiptoGlow)
+
         glowView.visibility = View.VISIBLE
+        glowView.startAnimation()
 
-        // Iniciar drawable animado
-        val animation = glowView.drawable as? AnimationDrawable
-        animation?.start()
-
-        // Reproducir sonido
+        // sonido
         val mediaPlayer = MediaPlayer.create(holder.itemView.context, R.raw.gem_chests)
         mediaPlayer.start()
 
-        // Detener animación y sonido después de 3 repeticiones (~1.5s si cada frame dura 150ms)
         holder.itemView.postDelayed({
-            animation?.stop()
+            glowView.stopAnimation()
             glowView.visibility = View.GONE
             mediaPlayer.release()
         }, 1500)
