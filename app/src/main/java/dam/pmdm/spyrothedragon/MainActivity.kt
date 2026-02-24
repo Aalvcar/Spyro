@@ -114,7 +114,7 @@ class MainActivity : AppCompatActivity() {
         startPulse(ring3, RING_DELAY+RING_DELAY)
     }
 
-    // Guia
+    // Guia pasos por paso, llama a mostrar guia, pasando el texto y la pos del boton
     private fun showGuideStep() {
         when (guideStep) {
             0 -> showGuide(R.id.nav_characters, "Aquí podrás explorar a todos los personajes del mundo de Spyro.")
