@@ -1,25 +1,20 @@
 package dam.pmdm.spyrothedragon
 
+import android.media.MediaPlayer
 import android.os.Bundle
-import android.view.Gravity
-import android.view.Menu
-import android.view.MenuItem
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import android.widget.Button
 import android.widget.FrameLayout
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.edit
 import androidx.fragment.app.Fragment
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.NavigationUI
 import dam.pmdm.spyrothedragon.databinding.ActivityMainBinding
-import android.media.MediaPlayer
-import androidx.core.content.edit
 
 class MainActivity : AppCompatActivity() {
-
 
     private var soundNext: MediaPlayer? = null
     private var soundComplete: MediaPlayer? = null
@@ -28,33 +23,26 @@ class MainActivity : AppCompatActivity() {
 
     private var guideStep = 0
 
+    companion object {
+        private const val PULSE_DURATION = 4000L
+        private const val RING_DELAY = 800L
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        startPulse(binding.guide.imgHighlight)
+
+        setSupportActionBar(binding.toolbar)
+        supportActionBar?.setDisplayHomeAsUpEnabled(false)
 
         val navHostFragment: Fragment? =
             supportFragmentManager.findFragmentById(R.id.navHostFragment)
 
-        setSupportActionBar(binding.toolbar)
-        supportActionBar?.setDisplayHomeAsUpEnabled(false)
         soundNext = MediaPlayer.create(this, R.raw.gem_chests)
         soundComplete = MediaPlayer.create(this, R.raw.fireball_attack)
 
-        // Botón siguiente
-        binding.guide.btnNextGuide.setOnClickListener {
-            soundNext?.start()
-            guideStep++
-            showGuideStep()
-        }
-
-        // Botón omitir
-        binding.guide.btnSkipGuide.setOnClickListener {
-            soundComplete?.start()
-            completeGuide()
-        }
         navHostFragment?.let {
             navController = NavHostFragment.findNavController(it)
             NavigationUI.setupWithNavController(binding.navView, navController!!)
@@ -72,102 +60,158 @@ class MainActivity : AppCompatActivity() {
                 R.id.navigation_collectibles -> {
                     supportActionBar?.setDisplayHomeAsUpEnabled(false)
                 }
-
                 else -> supportActionBar?.setDisplayHomeAsUpEnabled(true)
             }
         }
 
-        // iniciar guía
+        binding.guide.btnNextGuide.setOnClickListener {
+            soundNext?.start()
+            guideStep++
+            showGuideStep()
+        }
+
+        binding.guide.btnSkipGuide.setOnClickListener {
+            soundComplete?.start()
+            completeGuide()
+        }
+
         if (!hasCompletedGuide()) {
             guideStep = 0
             showGuideStep()
         } else {
             hideGuide()
         }
-        binding.guide.root.setOnClickListener {
-            // no hace nada solo bloquea interacción
-        }
 
+        binding.guide.root.setOnClickListener { }
     }
 
-    // navegación
-    private fun selectedBottomMenu(menuItem: MenuItem): Boolean {
-        when (menuItem.itemId) {
-            R.id.nav_characters -> navController?.navigate(R.id.navigation_characters)
-            R.id.nav_worlds -> navController?.navigate(R.id.navigation_worlds)
-            else -> navController?.navigate(R.id.navigation_collectibles)
-        }
-        return true
+    // Animacion del anillo triple
+    private fun startPulse(view: View, delay: Long) {
+        val duration = PULSE_DURATION - delay
+
+        view.animate()
+            .cancel()
+
+        view.scaleX = 1.6f
+        view.scaleY = 1.6f
+        view.alpha = 1f
+
+        view.animate()
+            .scaleX(0.3f)
+            .scaleY(0.3f)
+            .alpha(0.1f)
+            .setStartDelay(delay)
+            .setDuration(duration)
+            .withEndAction {
+                startPulse(view, delay)
+            }
+            .start()
     }
 
-    // pasos de la guía
+    private fun startTriplePulse(ring1: View, ring2: View,ring3: View) {
+        startPulse(ring1, 0)
+        startPulse(ring2, RING_DELAY)
+        startPulse(ring3, RING_DELAY+RING_DELAY)
+    }
+
+    // Guia
     private fun showGuideStep() {
         when (guideStep) {
-            0 -> {
-                navController?.navigate(R.id.navigation_characters)
-                showGuide(
-                    R.id.nav_characters,
-                    "Aquí podrás explorar a todos los personajes del mundo de Spyro."
-                )
-            }
-
-            1 -> {
-                navController?.navigate(R.id.navigation_worlds)
-                showGuide(
-                    R.id.nav_worlds,
-                    "Explora los diferentes mundos y descubre los secretos de Spyro."
-                )
-            }
-
-            2 -> {
-                navController?.navigate(R.id.navigation_collectibles)
-                showGuide(
-                    R.id.nav_collectibles,
-                    "Descubre los coleccionables y recompensas ocultas en Spyro."
-                )
-            }
-
-            3 -> {
-                showGuideActionBarInfo(
-                    "Pulsa aquí para obtener información sobre la aplicación y sus créditos."
-                )
-            }
-
+            0 -> showGuide(R.id.nav_characters, "Aquí podrás explorar a todos los personajes del mundo de Spyro.")
+            1 -> showGuide(R.id.nav_worlds, "Explora los diferentes mundos y descubre los secretos de Spyro.")
+            2 -> showGuide(R.id.nav_collectibles, "Descubre los coleccionables y recompensas ocultas en Spyro.")
+            3 -> showGuideActionBarInfo("Pulsa aquí para obtener información sobre la aplicación y sus créditos.")
             4 -> {
                 soundComplete?.start()
-                // Paso final: resumen
                 showGuideSummary()
             }
-
             else -> completeGuide()
         }
+    }
+
+    private fun showGuide(buttonId: Int, text: String) {
+        val overlay = binding.guide.root
+        val txt = binding.guide.txtGuide
+        val ring1 = binding.guide.imgHighlight
+        val ring2 = binding.guide.imgHighlight2
+        val ring3 = binding.guide.imgHighlight3
+
+
+        overlay.visibility = View.VISIBLE
+        txt.text = text
+
+        overlay.post {
+            val button = binding.navView.findViewById<View>(buttonId)
+            positionHighlightOverView(button, ring1)
+            positionHighlightOverView(button, ring2)
+            positionHighlightOverView(button, ring3)
+
+            ring1.visibility = View.VISIBLE
+            ring2.visibility = View.VISIBLE
+            ring3.visibility = View.VISIBLE
+            startTriplePulse(ring1, ring2,ring3)
+        }
+
+        animateText(txt)
+    }
+
+    private fun showGuideActionBarInfo(text: String) {
+        val overlay = binding.guide.root
+        val txt = binding.guide.txtGuide
+        val ring1 = binding.guide.imgHighlight
+        val ring2 = binding.guide.imgHighlight2
+        val ring3 = binding.guide.imgHighlight3
+
+        overlay.visibility = View.VISIBLE
+        txt.text = text
+
+        val toolbar = binding.toolbar
+        toolbar.post {
+            val infoView = toolbar.findViewById<View>(R.id.action_info)
+            infoView?.let { target ->
+                positionHighlightOverView(target, ring1)
+                positionHighlightOverView(target, ring2)
+                positionHighlightOverView(target, ring3)
+
+
+                ring1.visibility = View.VISIBLE
+                ring2.visibility = View.VISIBLE
+                ring3.visibility = View.VISIBLE
+                startTriplePulse(ring1, ring2,ring3)
+            }
+        }
+
+        animateText(txt)
+    }
+
+    private fun animateText(txt: View) {
+        txt.alpha = 0f
+        txt.scaleX = 1.8f
+        txt.scaleY = 1.8f
+        txt.animate().alpha(0.8f).scaleX(1f).scaleY(1f).setDuration(1000).start()
     }
 
     private fun showGuideSummary() {
         val overlay = binding.guide.root
         val txt = binding.guide.txtGuide
-        val highlight = binding.guide.imgHighlight
 
         overlay.visibility = View.VISIBLE
-        highlight.visibility = View.GONE
+        binding.guide.imgHighlight.visibility = View.GONE
+        binding.guide.imgHighlight2.visibility = View.GONE
+        binding.guide.imgHighlight3.visibility = View.GONE
+
 
         txt.text = getString(R.string.guide_summary)
-
-        //  ocultar Next y Saltar
         binding.guide.btnNextGuide.visibility = View.GONE
         binding.guide.btnSkipGuide.visibility = View.GONE
 
-        // Crear botón Comenzar
         val button = Button(this).apply {
             text = context.getString(R.string.comenzar)
             textSize = 16f
             setTextColor(resources.getColor(android.R.color.white, theme))
             setBackgroundResource(R.drawable.bg_guide_button)
             setPadding(40, 20, 40, 20)
-
-            setOnClickListener {
-                completeGuide()
-            }
+            setOnClickListener { completeGuide() }
         }
 
         val overlayGroup = overlay as ViewGroup
@@ -181,75 +225,13 @@ class MainActivity : AppCompatActivity() {
         params.bottomMargin = 120
         button.layoutParams = params
 
-        // Animación
         txt.alpha = 0f
         txt.scaleX = 1.8f
         txt.scaleY = 1.8f
-        txt.animate()
-            .alpha(1f)
-            .scaleX(1f)
-            .scaleY(1f)
-            .setDuration(1000)
-            .start()
+        txt.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(1000).start()
     }
 
-    private fun hasCompletedGuide(): Boolean {
-        val prefs = getSharedPreferences("prefs", MODE_PRIVATE)
-        return prefs.getBoolean("guide_completed", false)
-    }
-
-    private fun setGuideCompleted() {
-        val prefs = getSharedPreferences("prefs", MODE_PRIVATE)
-        prefs.edit { putBoolean("guide_completed", true) }
-    }
-
-    private fun completeGuide() {
-        hideGuide()
-        setGuideCompleted()
-    }
-
-    private fun showGuideActionBarInfo(text: String) {
-        val overlay = binding.guide.root
-        val txt = binding.guide.txtGuide
-        val highlight = binding.guide.imgHighlight
-
-        overlay.visibility = View.VISIBLE
-        txt.text = text
-
-        // Obtener el view del MenuItem info directamente desde la toolbar
-        val toolbar = binding.toolbar
-        toolbar.post {
-            val infoView = toolbar.findViewById<View>(R.id.action_info)
-            infoView?.let { target ->
-                val targetLocation = IntArray(2)
-                target.getLocationOnScreen(targetLocation)
-
-                val overlayLocation = IntArray(2)
-                overlay.getLocationOnScreen(overlayLocation)
-
-                highlight.x = targetLocation[0] - overlayLocation[0] + target.width / 2f - highlight.width / 2f
-                highlight.y = targetLocation[1] - overlayLocation[1] + target.height / 2f - highlight.height / 2f
-
-                // Hacer visible el anillo y animarlo
-                highlight.visibility = View.VISIBLE
-                startPulse(highlight)
-            }
-        }
-
-        // Animación del texto
-        txt.alpha = 0f
-        txt.scaleX = 1.8f
-        txt.scaleY = 1.8f
-        txt.animate()
-            .alpha(0.8f)
-            .scaleX(1f)
-            .scaleY(1f)
-            .setDuration(1000)
-            .start()
-    }
-
-    private fun positionHighlightOverView(target: View) {
-        val highlight = binding.guide.imgHighlight
+    private fun positionHighlightOverView(target: View, highlight: View) {
         val overlay = binding.guide.root
 
         val targetLocation = IntArray(2)
@@ -264,65 +246,32 @@ class MainActivity : AppCompatActivity() {
             targetLocation[1] - overlayLocation[1] + target.height / 2f - highlight.height / 2f
     }
 
-    private fun startPulse(view: View) {
-        view.animate()
-            .scaleX(1.0f)
-            .scaleY(1.0f)
-            .setDuration(0).alpha(0.5f)
-            .withEndAction { shrink(view) }
-            .start()
-    }
-
-    private fun shrink(view: View) {
-        view.animate()
-            .scaleX(0.6f)
-            .scaleY(0.6f)
-            .setDuration(1000).alpha(1f)
-            .withEndAction { startPulse(view) }
-            .start()
-    }
-
-    private fun showGuide(buttonId: Int, text: String) {
-        val overlay = binding.guide.root
-        val txt = binding.guide.txtGuide
-
-        overlay.visibility = View.VISIBLE
-        txt.text = text
-        // Posicionar highlight
-        overlay.post { positionHighlightOverButton(buttonId) }
-
-        // Animación del texto
-        txt.alpha = 0f
-        txt.scaleX = 1.8f
-        txt.scaleY = 1.8f
-
-        txt.animate()
-            .alpha(0.8f)
-            .scaleX(1f)
-            .scaleY(1f)
-            .setDuration(1000)
-            .start()
-    }
-
     private fun hideGuide() {
         binding.guide.root.visibility = View.GONE
     }
 
-    private fun positionHighlightOverButton(buttonId: Int) {
-        val button = binding.navView.findViewById<View>(buttonId)
-        val highlight = binding.guide.imgHighlight
-        val overlay = binding.guide.root
+    private fun hasCompletedGuide(): Boolean =
+        getSharedPreferences("prefs", MODE_PRIVATE)
+            .getBoolean("guide_completed", false)
 
-        val buttonLocation = IntArray(2)
-        button.getLocationOnScreen(buttonLocation)
+    private fun setGuideCompleted() =
+        getSharedPreferences("prefs", MODE_PRIVATE)
+            .edit { putBoolean("guide_completed", true) }
 
-        val overlayLocation = IntArray(2)
-        overlay.getLocationOnScreen(overlayLocation)
+    private fun completeGuide() {
+        hideGuide()
+        setGuideCompleted()
+    }
 
-        highlight.x =
-            buttonLocation[0] - overlayLocation[0] + button.width / 2f - highlight.width / 2f
-        highlight.y =
-            buttonLocation[1] - overlayLocation[1] + button.height / 2f - highlight.height / 2f
+    // Navegacion
+    private fun selectedBottomMenu(menuItem: MenuItem): Boolean {
+        when (menuItem.itemId) {
+            R.id.nav_characters -> navController?.navigate(R.id.navigation_characters)
+            R.id.nav_worlds -> navController?.navigate(R.id.navigation_worlds)
+            R.id.nav_collectibles -> navController?.navigate(R.id.navigation_collectibles)
+            else -> navController?.navigate(R.id.navigation_characters)
+        }
+        return true
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {

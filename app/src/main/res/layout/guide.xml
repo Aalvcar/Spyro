@@ -7,12 +7,28 @@
     android:focusable="true"
     android:visibility="gone">
 
-    <!-- Anillo-->
+    <!-- Anillo1-->
     <ImageView
         android:id="@+id/imgHighlight"
-        android:layout_width="150dp"
-        android:layout_height="150dp"
+        android:layout_width="125dp"
+        android:layout_height="125dp"
         android:src="@drawable/style_guide_pulse"
+        android:layout_gravity="top|start"/>
+
+    <!-- Anillo2-->
+    <ImageView
+        android:id="@+id/imgHighlight2"
+        android:layout_width="125dp"
+        android:layout_height="125dp"
+        android:src="@drawable/style_guide_pulse2"
+        android:layout_gravity="top|start"/>
+
+    <!-- Anillo3-->
+    <ImageView
+        android:id="@+id/imgHighlight3"
+        android:layout_width="135dp"
+        android:layout_height="135dp"
+        android:src="@drawable/style_guide_pulse3"
         android:layout_gravity="top|start"/>
 
     <!-- Texto de la guía -->
