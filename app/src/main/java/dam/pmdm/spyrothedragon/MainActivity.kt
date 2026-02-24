@@ -140,6 +140,8 @@ class MainActivity : AppCompatActivity() {
         overlay.visibility = View.VISIBLE
         txt.text = text
 
+        binding.navView.selectedItemId = buttonId
+
         overlay.post {
             val button = binding.navView.findViewById<View>(buttonId)
             positionHighlightOverView(button, ring1)
@@ -261,6 +263,9 @@ class MainActivity : AppCompatActivity() {
     private fun completeGuide() {
         hideGuide()
         setGuideCompleted()
+
+        // volver al primer tab (Characters)
+        binding.navView.selectedItemId = R.id.nav_characters
     }
 
     // Navegacion

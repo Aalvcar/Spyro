@@ -16,6 +16,12 @@ class WelcomeActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Si la guía ya se completó → ir directo a Main y salir
+        if (hasCompletedGuide()) {
+            openMainDirect()
+            return
+        }
         binding = ActivityWelcomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -28,7 +34,14 @@ class WelcomeActivity : AppCompatActivity() {
             startApp()
         }
     }
+    private fun hasCompletedGuide(): Boolean =
+        getSharedPreferences("prefs", MODE_PRIVATE)
+            .getBoolean("guide_completed", false)
 
+    private fun openMainDirect() {
+        startActivity(Intent(this, MainActivity::class.java))
+        finish()
+    }
     private fun startApp() {
         val intent = Intent(this, MainActivity::class.java)
 
